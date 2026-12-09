@@ -3,14 +3,14 @@ name = "qortara-governance-langchain"
 version = "0.2.1"
 description = "Qortara Governance — LangChain/LangGraph dispatch-path enforcement SDK. Bypass-resistant BaseTool/ToolNode interception routed into Microsoft AGT's in-process policy engine; optional remote sidecar + hosted Azure decision service."
 authors = [{ name = "MythologIQ Labs", email = "team@mythologiq.studio" }]
-license = { text = "Apache-2.0" }
+license = { text = "LicenseRef-MythologIQ-Proprietary" }
 readme = "README.md"
 requires-python = ">=3.11"
 keywords = ["langchain", "governance", "policy", "trust", "agents", "ai"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
-    "License :: OSI Approved :: Apache Software License",
+    "License :: Other/Proprietary License",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",

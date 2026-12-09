@@ -1,5 +1,4 @@
-qortara-governance-langchain
-Copyright 2026 MythologIQ Labs, LLC
+Qortara Agent Governance / qortara-governance-langchain
+Copyright (c) 2026 MythologIQ Labs, LLC. All rights reserved.
 
-This product is licensed under the Apache License, Version 2.0.
-See the LICENSE file for the full license text.
+Owner direction (2026-12-09): proprietary first-party product material. This branch contains prospective terms; effective adoption requires contributor/rights review and release approval. Earlier Apache-2.0 grants, including those at main commit 522a1b53dd9a41edfff5744e5aaa850c236214a6, are not revoked or restricted. Preserve independent upstream MIT/other licenses and notices. Historical full license and package NOTICE are preserved in docs/architecture/.

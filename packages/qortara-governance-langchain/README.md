@@ -6,7 +6,7 @@
 
 [![PyPI](https://img.shields.io/pypi/v/qortara-governance-langchain.svg)](https://pypi.org/project/qortara-governance-langchain/)
 [![Python](https://img.shields.io/pypi/pyversions/qortara-governance-langchain.svg)](https://pypi.org/project/qortara-governance-langchain/)
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
+[![License: Proprietary candidate](https://img.shields.io/badge/license-proprietary--candidate-b42318.svg)](LICENSE)
 [![Status: Alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#project-status)
 
 </div>
@@ -249,4 +249,4 @@ Qortara is a trademark of MythologIQ Labs, LLC. See [TRADEMARKS.md](TRADEMARKS.m
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Proprietary product direction; this is a prospective relicense candidate. See [LICENSE](LICENSE) and [NOTICE](NOTICE). Earlier Apache-2.0 grants and third-party rights remain in force. No release of this candidate is authorized.
