@@ -1,102 +1,70 @@
-<div align="center">
+# Qortara Agent Governance
 
-# Qortara Governance
+<p align="center"><img src="assets/brand/qortara-governance-v2.webp" alt="Qortara Agent Governance product emblem" width="190"></p>
 
-**Tool-dispatch policy enforcement for AI agents — at the boundary your agent actually crosses.**
+**Govern AI agent actions at the point they call tools, with evidence you can inspect.**
 
-[![License: Apache 2.0](https://img.shields.io/badge/license-Apache_2.0-blue.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-alpha-orange.svg)](#packages)
-[![Discussions](https://img.shields.io/github/discussions/MythologIQ-Labs-LLC/qortara-governance)](https://github.com/MythologIQ-Labs-LLC/qortara-governance/discussions)
+AI agents may have broad service credentials while individual tool calls still violate application policy. Qortara Agent Governance seeks to enforce scoped policy decisions at the tool-dispatch boundary, so an agent's reasoning or prompt does not silently authorize a side effect.
 
-</div>
+**Implemented today:** the public `qortara-governance` repository provides a Python **LangChain/LangGraph dispatch-path enforcement adapter**, currently packaged as `qortara-governance-langchain` **0.2.1 (alpha)**. It uses Microsoft [Agent Governance Toolkit (AGT)](https://github.com/microsoft/agent-governance-toolkit) packages pinned to **4.0.0**. Its current supported scope is narrower than the **planned comprehensive Qortara derivative of AGT**. It is not an independently qualified full toolkit fork or an enterprise production release.
 
----
+## Contents
 
-## What this is
+- [How it works](#how-it-works)
+- [First local use](#first-local-use)
+- [Public and hosted boundaries](#public-and-hosted-boundaries)
+- [Roadmap: comprehensive AGT inheritance](#roadmap-comprehensive-agt-inheritance)
+- [Development and integration](#development-and-integration)
+- [Security, licensing and contribution](#security-licensing-and-contribution)
 
-A Python monorepo of framework-specific adapters that intercept tool dispatch in AI agents and route each call through a local policy decision point before execution.
+## How it works
 
-Most agent governance hooks into callbacks or wraps tools. That's observation, not enforcement: the dispatch path that native tool-calling agents take can route around it. These adapters sit on the dispatch funnel itself — `BaseTool.run`/`.arun` (which `invoke`/`ainvoke` and streaming all flow through), `ToolNode.invoke`/`.ainvoke`, and equivalents in other frameworks — so policy decisions are synchronous, deterministic, and bypass-resistant for any code using the framework's own dispatch. The boundary is cooperative-process: code that calls a tool's private implementation directly is out of scope (see [`docs/security/THREAT-MODEL.md`](docs/security/THREAT-MODEL.md) §5).
+The adapter intercepts LangChain `BaseTool.run`/`.arun` and LangGraph `ToolNode` dispatch paths, calls a local or configured policy decision component, and denies disallowed calls before the normal tool body executes. The existing [threat model](docs/security/THREAT-MODEL.md) defines the important limit: **direct calls outside the instrumented framework dispatch path are not protected by this adapter**. Calling this universally bypass-proof would overstate its authority boundary.
 
-**Built on Microsoft AGT.** qortara extends the [Agent Governance Toolkit](https://github.com/microsoft/agent-governance-toolkit) (MIT) as a dependency — AGT supplies the policy engine, identity, sandboxing, and OWASP-Agentic compliance; qortara adds the bypass-resistant dispatch-path hook (closing AGT #73) and an optional Azure upstream. It does not vendor or modify AGT. See [`docs/adr/0001`](docs/adr/0001-agt-foundation-vendoring.md).
+AGT is an upstream dependency, not a codebase currently forked or vendored into this repository. The accepted [ADR-0001](docs/adr/0001-agt-foundation-vendoring.md) records the dependency/no-vendor architecture. New owner direction is to evaluate a comprehensive AGT-derived product through a **new governed evolution decision**; it does not retroactively rewrite the accepted ADR or change installed behavior.
 
-## Public and hosted layers
+## First local use
 
-`qortara-governance` is the open integration and deterministic enforcement layer.
-
-It can run locally with policy packs, local audit events, and no hosted dependency. Qortara's licensed hosted platform adds proportional authority evaluation, cumulative and sequence-aware risk analysis, adaptive escalation, tenant policy, managed approvals, and enterprise enforcement on Azure.
-
-The public package exposes the request, response, adapter, and enforcement contracts. It does not expose the proprietary algorithms used by the hosted decision service.
-
-See [`docs/ARCHITECTURE-BOUNDARIES.md`](docs/ARCHITECTURE-BOUNDARIES.md) for the full responsibility and capability split.
-
-## Packages
-
-| Package | Status | PyPI | Description |
-|---|---|---|---|
-| [`qortara-governance-langchain`](packages/qortara-governance-langchain) | Alpha (v0.2.x) | [![PyPI](https://img.shields.io/pypi/v/qortara-governance-langchain.svg)](https://pypi.org/project/qortara-governance-langchain/) | LangChain + LangGraph adapter |
-
-The monorepo is structured so framework-specific adapters could live as additional `packages/*` members reusing the framework-agnostic core, but the current scope is the LangChain/LangGraph adapter only.
-
-## Quickstart
-
-For LangChain / LangGraph:
+**Prerequisites:** Python 3.11 or newer, an isolated environment, and an explicitly approved local development setup. The current published Python package metadata identifies version 0.2.1; remote index publication and install were not reverified in this README preparation.
 
 ```bash
-pip install qortara-governance-langchain
+python -m pip install qortara-governance-langchain==0.2.1
 ```
+
+A minimal example from the existing integration contract (illustrative until exercised in a pinned environment):
 
 ```python
 import qortara_governance
 from qortara_governance import AgentContext, set_context
 
-# Local enforcement, in-process via the bundled AGT engine — no sidecar required.
-qortara_governance.init_agt(agent_id="my-agent", allowed_tools=["search", "read_file"])
-set_context(AgentContext(tenant_id="t", agent_id="my-agent", session_id="s"))
-
-# Existing LangChain code runs unchanged. Tool dispatches now pass through the
-# AGT policy engine before execution: allow-listed tools run, others are denied
-# (QortaraPolicyDenied) before the tool body executes.
+qortara_governance.init_agt(agent_id="example-agent", allowed_tools=["search"])
+set_context(AgentContext(tenant_id="example-tenant", agent_id="example-agent", session_id="example-session"))
 ```
 
-For a remote/daemon deployment, `qortara_governance.init()` connects to a sidecar over `QORTARA_SIDECAR_ENDPOINT` instead of the in-process engine.
+**Expected behavior, not observed in this README run:** instrumented tools on the allow-list may execute; denied tool dispatches raise `QortaraPolicyDenied` before their bodies run. Confirm behavior with the package's [tests](packages/qortara-governance-langchain/tests) and [implementation guide](packages/qortara-governance-langchain/README.md). A success return from installation alone is not proof that policy interception is active.
 
-Full integration guide: [`packages/qortara-governance-langchain/README.md`](packages/qortara-governance-langchain/README.md).
+## Public and hosted boundaries
 
-## Layout
+This public Apache-2.0 repository owns integration contracts, framework-specific hooks and local enforcement. The separately operated Qortara platform additionally contains hosted Agent Governance and account-plane code, but hosted tenant authority, billing and proprietary mechanisms are not imported into this public repository merely because they serve the same product. Read the [existing boundary description](docs/ARCHITECTURE-BOUNDARIES.md). The [pinned pre-uplift README](docs/architecture/legacy-readme.md) remains available as historical technical documentation after the controlled migration.
 
-```
-qortara-governance/
-├── packages/
-│   └── qortara-governance-langchain/   LangChain + LangGraph adapter
-├── docs/
-│   └── ARCHITECTURE-BOUNDARIES.md       Public, hosted, and Azure boundaries
-├── pyproject.toml                       uv workspace config
-└── .github/                             shared CI + issue templates
-```
+Agent Governance is one of **three sibling Qortara products**, alongside Qortara SDLC and planned Qortara Agent Memory. SDLC has its own *Governance module* and consumes external facts through contracts; that module is not this product or its authorization service.
 
-Each package is independently versioned and released to PyPI. Workspace-level concerns (code of conduct, contributing, security policy, license) live at the root.
+## Roadmap: comprehensive AGT inheritance
 
-## Development
+The target is an independently maintained Qortara derivative that can inherit applicable future upstream AGT capabilities without silently copying unqualified source. An architectural inventory must cover policy, identity, runtime enforcement, evidence, adapters, sandboxing, upstream dependency upgrades and source/attribution obligations. The [proposed derivative campaign](docs/architecture/agt-derivative-campaign.md) and [public/proprietary boundary](docs/architecture/license-and-public-boundary.md) are **proposals**, not accepted replacement ADRs or feature claims.
 
-This workspace uses [`uv`](https://docs.astral.sh/uv/) workspaces.
+Current Python dependency pins are AGT **4.0.0**. Existing [issue #43](https://github.com/MythologIQ-Labs-LLC/qortara-governance/issues/43) tracks newer upstream qualification. Do not claim compatibility with a newer AGT release solely because its repository exists. Licensing and notices require separate approval before importing any code.
+
+## Development and integration
+
+This Python workspace uses `uv` for dependencies. Consult [`pyproject.toml`](pyproject.toml), the [package source](packages/qortara-governance-langchain) and the [existing compatibility notes](docs/COMPATIBILITY.md). From a checked-out, trusted local source with approved dependencies, package tests can be run with:
 
 ```bash
-uv sync --all-extras                                              # install everything
-uv run --package qortara-governance-langchain pytest              # run package tests
-uv tool run ruff check .                                          # lint workspace
+uv run --package qortara-governance-langchain pytest
 ```
 
-## Contributing
+**Not executed during this README review.** The code and API contract at the pinned repository revision take precedence over this explanatory example. Automated workflows must not be triggered for this migration campaign.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Contributor Covenant applies — see [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Discussions open at [GitHub Discussions](https://github.com/MythologIQ-Labs-LLC/qortara-governance/discussions).
+## Security, licensing and contribution
 
-## Security
-
-Report vulnerabilities privately — see [SECURITY.md](SECURITY.md). Do not file public issues for security reports.
-
-## License
-
-Apache-2.0. See [LICENSE](LICENSE).
-
-LangChain, LangGraph, and LangSmith are trademarks of LangChain, Inc. Qortara is a trademark of MythologIQ Labs, LLC. See per-package `TRADEMARKS.md` files for details.
+The Qortara adapter is [Apache-2.0 licensed](LICENSE); its Microsoft AGT dependency is separately **MIT licensed**. These are distinct sources and license obligations. This project does not claim Microsoft endorsement. See [SECURITY.md](SECURITY.md), [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) and the [current threat model](docs/security/THREAT-MODEL.md). Report vulnerabilities privately, not in public issue bodies.

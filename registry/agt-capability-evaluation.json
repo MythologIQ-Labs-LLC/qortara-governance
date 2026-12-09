@@ -1,0 +1,89 @@
+{
+  "schema": "qortara.governance.agt-evaluation/v1-draft",
+  "status": "DISCOVERY_ONLY",
+  "upstream_repository": "microsoft/agent-governance-toolkit",
+  "upstream_inspected_head": "2a3d2529f5ab5584dca18af397f9ef13b1dee27e",
+  "upstream_license": "MIT",
+  "current_product_role": "AGT-dependent dispatch adapter",
+  "owner_target": "COMPREHENSIVE_AGT_DERIVATIVE_PENDING_ARCHITECTURE",
+  "categories": [
+    {
+      "id": "policy-engine",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "identity-and-delegation",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "sandboxing",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "runtime-enforcement",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "auditing-and-evidence",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "observability-and-sre",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "framework-adapters",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "language-SDKs",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "model-and-tool-provenance",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "supply-chain-security",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "compliance-controls",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "upstream-synchronization",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    },
+    {
+      "id": "hosted-integration-boundary",
+      "current_coverage": "NOT_ASSESSED",
+      "upstream_coverage": "NOT_ASSESSED",
+      "qualification": "NOT_RUN"
+    }
+  ]
+}
